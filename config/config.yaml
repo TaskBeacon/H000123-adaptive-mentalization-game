@@ -1,0 +1,304 @@
+subinfo_fields:
+  - name: subject_id
+    type: int
+    constraints: {min: 101, max: 999999, digits: 3}
+  - name: age
+    type: int
+    constraints: {min: 18, max: 80}
+  - name: gender
+    type: choice
+    choices: [Male, Female, Other]
+subinfo_mapping:
+  subject_id: 被试编号
+  age: 年龄
+  gender: 性别
+  Participant Information: 被试信息
+  registration_failed: 注册失败
+  registration_successful: 注册成功
+  invalid_input: "{field} 输入无效"
+
+window:
+  size: [1280, 720]
+  units: pix
+  screen: 0
+  bg_color: "#F3F4F6"
+  fullscreen: false
+  monitor_width_cm: 35.5
+  monitor_distance_cm: 60
+
+task:
+  task_name: adaptive_mentalization_game
+  save_path: ./outputs/human
+  total_blocks: 6
+  total_trials: 240
+  trial_per_block: 40
+  conditions: [opponent_k0, opponent_k1, opponent_k2]
+  actions: [1, 2, 3]
+  key_list: ["1", "2", "3"]
+  continue_key: space
+  overall_seed: 123026
+  seed_mode: same_across_sub
+  delta: 1
+  language: Chinese
+  voice_name: zh-CN-YunyangNeural
+  voice_enabled: false
+
+timing:
+  fixation_duration: [1.0, 3.0]
+  choice_duration: [3.0, 5.0]
+  feedback_duration: 2.0
+
+stimuli:
+  fixation:
+    type: text
+    text: "+"
+    color: "#111827"
+    height: 54
+    font: SimHei
+    pos: [0, 0]
+  instruction_general:
+    type: text
+    text: |-
+      适应性心智化游戏
+
+      你将连续与多位采用不同策略的电脑对手进行比赛。
+      每场比赛包含 40 轮；换场时会更换对手。
+      对手的策略不会告诉你，请根据它过去的选择不断调整自己的判断。
+
+      每轮你和对手各自在 1、2、3 中选择一个数字。
+      请尽量提高总得分。按空格键查看规则。
+    color: "#111827"
+    height: 29
+    wrapWidth: 1040
+    font: SimHei
+    pos: [0, 0]
+  instruction_rule:
+    type: text
+    text: |-
+      取胜规则
+
+      2 胜 1，3 胜 2，1 胜 3；相同数字为平局。
+      获胜 +1 分，平局 0 分，失败 −1 分。
+
+      按数字键 1、2 或 3 作答。
+      每轮的选择时间会在 3–5 秒之间变化；未作答本轮记 0 分。
+      反馈中，你的选择显示为蓝色，对手选择显示为绿色。
+
+      按空格键准备开始。
+    color: "#111827"
+    height: 30
+    wrapWidth: 1020
+    font: SimHei
+    pos: [0, 0]
+  match_ready:
+    type: text
+    text: |-
+      正在连接新对手……
+
+      第 {match_number} / {total_matches} 场比赛
+      请重新观察并推断这位对手的策略。
+
+      按空格键开始本场比赛。
+    color: "#111827"
+    height: 32
+    wrapWidth: 900
+    font: SimHei
+    pos: [0, 0]
+  choice_prompt:
+    type: text
+    text: 请选择一个数字
+    color: "#111827"
+    height: 34
+    font: SimHei
+    pos: [0, 305]
+  action_circle:
+    type: circle
+    radius: 58
+    lineColor: "#374151"
+    lineWidth: 4
+    fillColor: "#FFFFFF"
+    pos: [0, 0]
+  action_number:
+    type: text
+    text: "1"
+    color: "#111827"
+    height: 46
+    bold: true
+    font: SimHei
+    pos: [0, 0]
+  arrow_12:
+    type: text
+    text: "↘"
+    color: "#6B7280"
+    height: 54
+    font: SimHei
+    pos: [125, 55]
+  arrow_23:
+    type: text
+    text: "←"
+    color: "#6B7280"
+    height: 54
+    font: SimHei
+    pos: [0, -120]
+  arrow_31:
+    type: text
+    text: "↗"
+    color: "#6B7280"
+    height: 54
+    font: SimHei
+    pos: [-125, 55]
+  cycle_note:
+    type: text
+    text: 箭头方向表示取胜关系
+    color: "#4B5563"
+    height: 23
+    font: SimHei
+    pos: [0, -270]
+  feedback_player_label:
+    type: text
+    text: 你的选择
+    color: "#2563EB"
+    height: 29
+    font: SimHei
+    pos: [-210, 150]
+  feedback_opponent_label:
+    type: text
+    text: 对手选择
+    color: "#16A34A"
+    height: 29
+    font: SimHei
+    pos: [210, 150]
+  feedback_choice_circle:
+    type: circle
+    radius: 70
+    lineColor: "#2563EB"
+    lineWidth: 4
+    fillColor: "#2563EB"
+    pos: [0, 0]
+  feedback_choice_number:
+    type: text
+    text: "1"
+    color: "#FFFFFF"
+    height: 54
+    bold: true
+    font: SimHei
+    pos: [0, 0]
+  feedback_win_text:
+    type: text
+    text: "获胜  +1"
+    color: "#15803D"
+    height: 42
+    bold: true
+    font: SimHei
+    pos: [0, -135]
+  feedback_tie_text:
+    type: text
+    text: "平局  0"
+    color: "#4B5563"
+    height: 42
+    bold: true
+    font: SimHei
+    pos: [0, -135]
+  feedback_loss_text:
+    type: text
+    text: "失败  −1"
+    color: "#B91C1C"
+    height: 42
+    bold: true
+    font: SimHei
+    pos: [0, -135]
+  feedback_timeout_text:
+    type: text
+    text: "未作答  0"
+    color: "#B45309"
+    height: 42
+    bold: true
+    font: SimHei
+    pos: [0, -135]
+  feedback_score:
+    type: text
+    text: "本轮 {round_score}　 本场 {match_score}　 总分 {total_score}"
+    color: "#111827"
+    height: 28
+    wrapWidth: 980
+    font: SimHei
+    pos: [0, -235]
+  block_break:
+    type: text
+    text: |-
+      第 {match_number} 场结束
+
+      本场得分：{match_score}
+      当前总分：{total_score}
+
+      下一场将更换对手。请重新判断对方的策略。
+      按空格键继续。
+    color: "#111827"
+    height: 31
+    wrapWidth: 900
+    font: SimHei
+    pos: [0, 0]
+  game_summary:
+    type: text
+    text: |-
+      全部比赛完成
+
+      总轮数：{rounds}
+      获胜 / 平局 / 失败 / 未作答：{wins} / {ties} / {losses} / {timeouts}
+      有效轮次胜率：{win_rate:.1%}
+      最终总分：{total_score}
+
+      按空格键查看结束页。
+    color: "#111827"
+    height: 30
+    wrapWidth: 980
+    font: SimHei
+    pos: [0, 0]
+  good_bye:
+    type: text
+    text: |-
+      适应性心智化游戏完成
+
+      你的最终总分：{total_score}
+      感谢参与。按空格键退出。
+    color: "#111827"
+    height: 33
+    wrapWidth: 900
+    font: SimHei
+    pos: [0, 0]
+
+triggers:
+  map:
+    experiment_start: 1
+    experiment_end: 2
+    block_start: 10
+    block_end: 11
+    fixation_onset: 20
+    choice_k0_onset: 30
+    choice_k1_onset: 31
+    choice_k2_onset: 32
+    response_1: 41
+    response_2: 42
+    response_3: 43
+    choice_timeout: 44
+    feedback_win: 50
+    feedback_tie: 51
+    feedback_loss: 52
+    feedback_timeout: 53
+  driver:
+    type: serial_url
+    url: loop://
+    baudrate: 115200
+  timing:
+    post_delay_ms: 1
+  policy:
+    strict: false
+
+controller:
+  alpha: 0.9
+  beta: 10.0
+  noisy_beta: 0.001
+  success_window: 5
+  success_criterion: 0.5
+  noise_skew: 1.3
+

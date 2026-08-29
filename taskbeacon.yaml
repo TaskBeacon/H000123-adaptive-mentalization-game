@@ -1,0 +1,25 @@
+id: H000123
+slug: adaptive-mentalization-game
+title: Adaptive Mentalization Game
+variant: html
+acquisition: behavior
+maturity: smoke_tested
+version:
+  release_tag: v0.1.0
+language: Chinese
+cognitive_domain:
+  - social-cognition
+  - mentalization
+  - strategic-reasoning
+  - belief-updating
+contracts:
+  taps: v0.2.0
+runtime:
+  profile: web
+  entrypoint: main.ts
+derived_from: T000123-adaptive-mentalization-game
+evidence:
+  - https://doi.org/10.1038/s41593-026-02219-x
+  - https://github.com/ruffgroup/neural_signature_of_mentalization
+maintainer:
+  - TaskBeacon

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+outputs/*
+!/outputs/.gitkeep
+.vite/
+*.log
+.DS_Store
+Thumbs.db
+
