@@ -149,7 +149,7 @@ stimuli:
     pos: [-125, 55]
   cycle_note:
     type: text
-    text: 箭头方向表示取胜关系
+    text: 箭头所指的数字获胜，例如 2 胜 1
     color: "#4B5563"
     height: 23
     font: SimHei

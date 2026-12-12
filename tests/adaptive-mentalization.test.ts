@@ -1,3 +1,6 @@
+import { buildTrials } from "../main";
+import yaml from "../config/config.yaml?raw";
+import { parsePsyflowConfig } from "psyflow-web";
 import { describe, expect, it } from "vitest";
 import { StimBank, TaskSettings, TrialBuilder } from "psyflow-web";
 
@@ -106,3 +109,35 @@ describe("H000123 adaptive mentalization", () => {
   });
 });
 
+
+
+it("isolates demo rounds and records the opponent stream", () => {
+  const parsed = parsePsyflowConfig(yaml);
+  const protocol = TaskSettings.from_dict(parsed.task_config);
+  protocol.triggers = parsed.trigger_config;
+  protocol.subject_id = "999";
+  const plan = () => buildTrials(protocol, new StimBank(parsed.stim_config), parsed.controller_config)
+    .filter(t => t.units.some(u => u.unit_label === "choice"));
+  expect(plan()).toHaveLength(240);
+  protocol.preview_mode = "demo";
+  const short = plan();
+  expect(short).toHaveLength(9);
+  expect(short[0].trial_state).toMatchObject({subject_id:"999",run_mode:"demo",synthetic_fixture:true,
+    schedule_seed:123026,opponent_seed:133033});
+  expect(short[8].trial_state).toMatchObject({schedule_seed:123028,opponent_seed:153047});
+  expect(short[0].units.find(u=>u.unit_label==="choice")?.duration).toBe(0.8);
+  delete protocol.preview_mode;
+  expect(plan()[0].trial_state).toMatchObject({run_mode:"human",synthetic_fixture:false});
+  protocol.choice_duration=0.8;
+  expect(plan).toThrow();
+});
+
+it("keeps omissions distinct from ties and does not anticipate current choices", () => {
+  const make = () => new AdaptiveOpponentController({}, { opponentLevel:1,seed:7,ledger:{total:0} });
+  const a=make(),b=make();
+  expect(a.resolveRound(null).outcome).toBe("timeout");
+  b.resolveRound(null);
+  const second=a.resolveRound(2);
+  expect(second.opponent_probabilities).toEqual([1/3,1/3,1/3]);
+  expect(second.opponent_choice).toBe(b.resolveRound(3).opponent_choice);
+});

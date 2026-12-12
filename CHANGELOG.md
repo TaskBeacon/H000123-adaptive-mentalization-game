@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## Unreleased
+
+### Changed
+- Record session identity, provenance and actual order, block and opponent seeds per round.
+- Make the arrow direction explicit and distinguish short walkthroughs from the 240-round protocol.
+
+### Fixed
+- Reject incompatible research configurations and exclude invalid latencies from derived response times.
+
 ## [0.1.0] - 2026-08-30
 
 ### Added

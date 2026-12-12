@@ -30,7 +30,7 @@ This source-only web task is the browser-native companion to canonical `T000123-
 | Score | +1/0/−1 and shared cumulative total across matches |
 | Reduced data | One row per logical round with aligned field names and meanings |
 
-Browser-only differences are limited to the shared application shell, fullscreen/export handling, browser event triggers, and web rendering. There is no direct jsPsych import or per-task application shell.
+For research sessions, browser-only differences are limited to the shared application shell, fullscreen/export handling, browser event triggers, and web rendering. There is no direct jsPsych import or per-task application shell.
 
 ## Shared runner
 
@@ -44,3 +44,10 @@ The task is loaded by `psyflow-web` through `main.ts`. The task repository inten
 
 Buergi, N., Aydogan, G., Konovalov, A., et al. (2026). A neural signature of adaptive mentalization. *Nature Neuroscience, 29*, 934–944. https://doi.org/10.1038/s41593-026-02219-x
 
+## Session provenance
+
+Explicit browser demos use three matches of three rounds with a 0.8 s choice window. Entering the same identifier manually keeps the full protocol.
+
+Use only rows with `run_mode=human` and `synthetic_fixture=false` for research. Each row carries `subject_id`, the shared level-order seed (`order_seed`), the actual BlockUnit seed (`schedule_seed`) and the independent match controller seed (`opponent_seed`). The fixed seed balances opponent levels within each session. It does not counterbalance their order across people.
+
+An omitted action scores zero and is excluded from valid-round win rates and the rolling success estimate. Only the opponent's own attraction is updated on that round. Invalid or missing latencies remain empty in `response_rt`. The original choice fields remain available for inspection.

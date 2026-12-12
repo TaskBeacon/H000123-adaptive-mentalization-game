@@ -13,6 +13,7 @@ import {
   type ReducedTrialRow
 } from "psyflow-web";
 
+import demoYaml from "./config/config_diagnostic.yaml?raw";
 import { AdaptiveOpponentController, type ScoreLedger } from "./src/controller";
 import { runTrial } from "./src/run_trial";
 import { buildOpponentLevelSequence, summarizeTrials } from "./src/utils";
@@ -50,7 +51,7 @@ function waitUnit(
   values?: Record<string, unknown> | ((rows: ReducedTrialRow[]) => Record<string, unknown>)
 ): void {
   const unit = trial.unit(unitId).addStim((_snapshot, runtime) => {
-    if (!values) return bank.get(stimId);
+    if (!values) return bank.resolve(stimId);
     const resolved = typeof values === "function" ? values(runtime.getReducedRows() as ReducedTrialRow[]) : values;
     return bank.get_and_format(stimId, resolved);
   });
@@ -164,6 +165,27 @@ export function buildTrials(
   bank: StimBank,
   controllerConfig: Record<string, unknown>
 ): CompiledTrial[] {
+  const expected = { alpha: 0.9, beta: 10, noisy_beta: 0.001, success_window: 5, success_criterion: 0.5, noise_skew: 1.3 };
+  if (settings.synthetic_fixture || settings.total_blocks !== 6 || settings.total_trials !== 240 ||
+      settings.trial_per_block !== 40 || settings.condition_weights != null ||
+      settings.conditions.join(",") !== "opponent_k0,opponent_k1,opponent_k2" ||
+      JSON.stringify(settings.actions) !== "[1,2,3]" || JSON.stringify(settings.key_list) !== '["1","2","3"]' ||
+      settings.continue_key !== "space" || settings.seed_mode !== "same_across_sub" ||
+      !Number.isInteger(settings.overall_seed) || settings.overall_seed < 0 || settings.overall_seed >= 2**32 - 60042 ||
+      JSON.stringify(settings.fixation_duration) !== "[1,3]" || JSON.stringify(settings.choice_duration) !== "[3,5]" ||
+      settings.feedback_duration !== 2 || Object.entries(expected).some(([key, value]) => controllerConfig[key] !== value)) {
+    throw new Error("Unexpected adaptive mentalization protocol");
+  }
+  if (settings.preview_mode === "demo") {
+    const demo = parsePsyflowConfig(demoYaml);
+    const short = TaskSettings.from_dict(demo.task_config);
+    settings = TaskSettings.from_dict({ ...settings, total_blocks: short.total_blocks,
+      total_trials: short.total_trials, trial_per_block: short.trial_per_block,
+      fixation_duration: short.fixation_duration, choice_duration: short.choice_duration,
+      feedback_duration: short.feedback_duration });
+    bank = new StimBank(demo.stim_config);
+  }
+  settings.block_seed = Array.from({ length: settings.total_blocks }, (_, index) => settings.overall_seed + index);
   reset_trial_counter();
   const triggers = settings.triggers as Record<string, number>;
   const levels = buildOpponentLevelSequence(Number(settings.total_blocks), Number(settings.overall_seed));

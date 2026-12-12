@@ -1,4 +1,5 @@
 import {
+  resolve_deadline,
   set_trial_context,
   type StimBank,
   type StimSpec,
@@ -14,12 +15,6 @@ import { ACTION_POSITIONS, roundOutcome } from "./utils";
 type SettingsView = TaskSettings & Record<string, unknown>;
 const PLAYER_COLOR = "#2563EB";
 const OPPONENT_COLOR = "#16A34A";
-
-function deadlineOf(value: unknown): number | null {
-  if (typeof value === "number") return value;
-  if (Array.isArray(value) && value.length > 0) return Math.max(...value.map(Number));
-  return null;
-}
 
 function playerChoice(snapshot: TrialSnapshot, responseKeys: string[]): number | null {
   const response = String(snapshot.units.choice?.response ?? "");
@@ -62,6 +57,12 @@ export function runTrial(
     action_space: [1, 2, 3]
   };
   Object.entries({
+    subject_id: settings.subject_id,
+    run_mode: settings.preview_mode === "demo" ? "demo" : "human",
+    synthetic_fixture: settings.preview_mode === "demo",
+    schedule_seed: settings.block_seed[blockIdx],
+    order_seed: settings.overall_seed,
+    opponent_seed: controller.seed,
     block_idx: blockIdx,
     condition,
     condition_id: condition,
@@ -72,7 +73,7 @@ export function runTrial(
   set_trial_context(fixation, {
     trial_id: trial.trial_id,
     phase: "fixation",
-    deadline_s: deadlineOf(settings.fixation_duration),
+    deadline_s: resolve_deadline(settings.fixation_duration),
     valid_keys: [],
     block_id: trial.block_id,
     condition_id: condition,
@@ -88,7 +89,7 @@ export function runTrial(
   set_trial_context(choice, {
     trial_id: trial.trial_id,
     phase: "choice",
-    deadline_s: deadlineOf(settings.choice_duration),
+    deadline_s: resolve_deadline(settings.choice_duration),
     valid_keys: responseKeys,
     block_id: trial.block_id,
     condition_id: condition,
@@ -132,7 +133,7 @@ export function runTrial(
   set_trial_context(feedback, {
     trial_id: trial.trial_id,
     phase: "feedback",
-    deadline_s: deadlineOf(settings.feedback_duration),
+    deadline_s: resolve_deadline(settings.feedback_duration),
     valid_keys: [],
     block_id: trial.block_id,
     condition_id: condition,
@@ -150,7 +151,9 @@ export function runTrial(
     const choiceState = snapshot.units.choice ?? {};
     const reduced: Record<string, unknown> = {
       response_key: choiceState.response ?? "",
-      response_rt: typeof choiceState.rt === "number" ? choiceState.rt : null,
+      response_rt: outcome.player_choice !== null && typeof choiceState.rt === "number" &&
+        Number.isFinite(choiceState.rt) && choiceState.rt >= 0 &&
+        choiceState.rt <= (resolve_deadline(settings.choice_duration) ?? -1) ? choiceState.rt : null,
       timed_out: outcome.player_choice === null,
       player_choice: outcome.player_choice,
       opponent_choice: outcome.opponent_choice,
